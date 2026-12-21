@@ -13,7 +13,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - run: gradle -p StreamRec assembleDebug
+      - name: Build
+        run: |
+          set +e
+          gradle -p StreamRec assembleDebug --console=plain > build.log 2>&1
+          code=$?
+          grep -E "^e: " build.log | head -20
+          exit $code
       - uses: actions/upload-artifact@v4
         with:
           name: StreamRec-apk
